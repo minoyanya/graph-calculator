@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор графиков функций</title>
+
+  <!-- Загружаем библиотеки ДО основного скрипта -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.1/math.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #222;
+      text-align: center;
+      margin: 20px;
+    }
+    input, button {
+      padding: 6px 10px;
+      margin: 4px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    #graph {
+      width: 90%;
+      height: 500px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <h2>Калькулятор для построения графиков функций</h2>
+
+  <div>
+    f(x) = 
+    <input type="text" id="expr" value="sin(x)" size="25" />
+    x от <input type="number" id="xmin" value="-10" style="width:70px" />
+    до <input type="number" id="xmax" value="10" style="width:70px" />
+    <button id="plot">Построить</button>
+  </div>
+
+  <div id="graph"></div>
+
+  <script>
+    const exprInput = document.getElementById("expr");
+    const xminInput = document.getElementById("xmin");
+    const xmaxInput = document.getElementById("xmax");
+    const plotBtn = document.getElementById("plot");
+    const graphDiv = document.getElementById("graph");
+
+    function plotGraph() {
+      const expr = exprInput.value.trim();
+      if (!expr) return alert("Введите выражение");
+
+      const xmin = parseFloat(xminInput.value);
+      const xmax = parseFloat(xmaxInput.value);
+      const n = 500;
+
+      const x = Array.from({ length: n }, (_, i) => xmin + (xmax - xmin) * i / (n - 1));
+
+      let y;
+      try {
+        const compiled = math.compile(expr);
+        y = x.map(xi => {
+          const val = compiled.evaluate({ x: xi });
+          return typeof val === "number" && isFinite(val) ? val : null;
+        });
+      } catch (err) {
+        console.error(err);
+        alert("Ошибка в выражении: " + err.message);
+        return;
+      }
+
+      Plotly.newPlot(graphDiv, [{
+        x: x,
+        y: y,
+        mode: "lines",
+        line: { color: "#2563eb" },
+        name: `f(x) = ${expr}`
+      }], {
+        title: `f(x) = ${expr}`,
+        xaxis: { title: "x" },
+        yaxis: { title: "f(x)" }
+      });
+    }
+
+    plotBtn.addEventListener("click", plotGraph);
+    window.addEventListener("load", plotGraph);
+  </script>
+</body>
+</html>
